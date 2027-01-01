@@ -1,6 +1,8 @@
 <UserControl x:Class="TN_Minesweeper.Views.HistoryView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Width="760"
+             MaxHeight="560">
     <Grid Margin="16">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -53,6 +55,9 @@
                           CanUserAddRows="False"
                           HeadersVisibility="Column"
                           GridLinesVisibility="Horizontal"
+                          MaxHeight="380"
+                          ScrollViewer.VerticalScrollBarVisibility="Auto"
+                          ScrollViewer.HorizontalScrollBarVisibility="Auto"
                           Margin="4">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Difficulty" Binding="{Binding Difficulty}" Width="*" />
@@ -92,7 +97,10 @@
                               IsReadOnly="True"
                               CanUserAddRows="False"
                               HeadersVisibility="Column"
-                              GridLinesVisibility="Horizontal">
+                              GridLinesVisibility="Horizontal"
+                              MaxHeight="340"
+                              ScrollViewer.VerticalScrollBarVisibility="Auto"
+                              ScrollViewer.HorizontalScrollBarVisibility="Auto">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Rank" Binding="{Binding Rank}" Width="60" />
                             <DataGridTextColumn Header="Username" Binding="{Binding Username}" Width="*" />
