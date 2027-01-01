@@ -12,6 +12,7 @@ public partial class MainViewModel : ObservableObject
 {
     private readonly DatabaseService _databaseService;
     private readonly SettingsService _settingsService;
+    private readonly AudioService _audioService;
     private readonly NavigationService _navigationService;
 
     [ObservableProperty]
@@ -34,6 +35,7 @@ public partial class MainViewModel : ObservableObject
     {
         _databaseService = databaseService;
         _settingsService = settingsService;
+        _audioService = new AudioService(settingsService);
         _navigationService = new NavigationService(vm => CurrentViewModel = vm);
 
         ShowLogin();
@@ -69,6 +71,7 @@ public partial class MainViewModel : ObservableObject
         }
 
         StatusMessage = string.Empty;
+        _audioService.PlayLobbyBgm();
         _navigationService.NavigateTo(new HistoryViewModel(_databaseService, CurrentUser));
     }
 
@@ -76,6 +79,7 @@ public partial class MainViewModel : ObservableObject
     public void NavigateToSettings()
     {
         StatusMessage = string.Empty;
+        _audioService.PlayLobbyBgm();
         _navigationService.NavigateTo(new SettingsViewModel(_settingsService));
     }
 

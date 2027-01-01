@@ -15,11 +15,15 @@ public sealed class AudioService : IDisposable
     public const string FlagSoundFile = "flag.wav";
     public const string ExplosionSoundFile = "explosion.wav";
     public const string WinSoundFile = "win.wav";
-    public const string BgmFile = "bgm.mp3";
+    public const string BgmLobbyFile = "bgm_1.mp3";
+    public const string BgmGameFile = "bgm_2.mp3";
+    // Delay in milliseconds after explosion.wav finishes before resuming bgm_1.mp3.
+    public const int ExplosionDelayAfterLossMs = 1500;
     // ---------------------------------------------------------------------------
 
     private static MediaPlayer? _bgmPlayer;
-    private static bool _bgmLoaded;
+    private static string? _currentBgmFile;
+    private static CancellationTokenSource? _bgmTransitionCts;
     private readonly List<MediaPlayer> _activeSfxPlayers = [];
     private readonly SettingsService _settingsService;
 
@@ -36,39 +40,46 @@ public sealed class AudioService : IDisposable
 
     public void PlayLoss() => PlaySfx(ExplosionSoundFile);
 
-    public void StartBgm()
-    {
-        var settings = _settingsService.Load();
-        if (!settings.EnableMusic)
-        {
-            return;
-        }
+    public void PlayLobbyBgm() => PlayBgmTrack(BgmLobbyFile);
 
-        var fullPath = Path.Combine(SoundsFolder, BgmFile);
-        if (!File.Exists(fullPath))
-        {
-            return;
-        }
-
-        if (_bgmPlayer is null)
-        {
-            _bgmPlayer = new MediaPlayer();
-            _bgmPlayer.MediaEnded += OnBgmMediaEnded;
-        }
-
-        if (!_bgmLoaded)
-        {
-            _bgmPlayer.Open(new Uri(fullPath, UriKind.Absolute));
-            _bgmLoaded = true;
-        }
-
-        _bgmPlayer.Volume = Math.Clamp(settings.MusicVolume, 0.0, 1.0);
-        _bgmPlayer.Play();
-    }
+    public void PlayGameBgm() => PlayBgmTrack(BgmGameFile);
 
     public void StopBgm()
     {
-        _bgmPlayer?.Pause();
+        CancelPendingBgmTransition();
+        _bgmPlayer?.Stop();
+    }
+
+    public async Task HandleLossAudioAsync()
+    {
+        StopBgm();
+
+        var cts = new CancellationTokenSource();
+        _bgmTransitionCts = cts;
+        var token = cts.Token;
+
+        try
+        {
+            await PlayExplosionAndWaitAsync(token);
+            await Task.Delay(ExplosionDelayAfterLossMs, token);
+
+            if (!token.IsCancellationRequested)
+            {
+                PlayLobbyBgm();
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Superseded by a new game or track switch.
+        }
+        finally
+        {
+            if (ReferenceEquals(_bgmTransitionCts, cts))
+            {
+                _bgmTransitionCts = null;
+            }
+            cts.Dispose();
+        }
     }
 
     public void UpdateBgmState()
@@ -76,22 +87,25 @@ public sealed class AudioService : IDisposable
         var settings = _settingsService.Load();
         if (!settings.EnableMusic)
         {
-            StopBgm();
+            _bgmPlayer?.Pause();
             return;
         }
 
-        if (_bgmPlayer is not null && _bgmLoaded)
+        var targetTrack = _currentBgmFile ?? BgmLobbyFile;
+        if (_bgmPlayer is not null && _currentBgmFile == targetTrack)
         {
             _bgmPlayer.Volume = Math.Clamp(settings.MusicVolume, 0.0, 1.0);
             _bgmPlayer.Play();
             return;
         }
 
-        StartBgm();
+        PlayBgmTrack(targetTrack);
     }
 
     public void Dispose()
     {
+        CancelPendingBgmTransition();
+
         foreach (var player in _activeSfxPlayers.ToArray())
         {
             player.Close();
@@ -104,7 +118,111 @@ public sealed class AudioService : IDisposable
             _bgmPlayer.Stop();
             _bgmPlayer.Close();
             _bgmPlayer = null;
-            _bgmLoaded = false;
+            _currentBgmFile = null;
+        }
+    }
+
+    private void PlayBgmTrack(string fileName)
+    {
+        CancelPendingBgmTransition();
+
+        var settings = _settingsService.Load();
+        if (!settings.EnableMusic)
+        {
+            _currentBgmFile = fileName;
+            _bgmPlayer?.Pause();
+            return;
+        }
+
+        var fullPath = Path.Combine(SoundsFolder, fileName);
+        if (!File.Exists(fullPath))
+        {
+            _currentBgmFile = fileName;
+            _bgmPlayer?.Stop();
+            return;
+        }
+
+        if (_bgmPlayer is null)
+        {
+            _bgmPlayer = new MediaPlayer();
+            _bgmPlayer.MediaEnded += OnBgmMediaEnded;
+        }
+
+        if (!string.Equals(_currentBgmFile, fileName, StringComparison.OrdinalIgnoreCase))
+        {
+            _bgmPlayer.Open(new Uri(fullPath, UriKind.Absolute));
+            _currentBgmFile = fileName;
+        }
+
+        _bgmPlayer.Volume = Math.Clamp(settings.MusicVolume, 0.0, 1.0);
+        _bgmPlayer.Play();
+    }
+
+    private static void CancelPendingBgmTransition()
+    {
+        if (_bgmTransitionCts is null)
+        {
+            return;
+        }
+
+        try
+        {
+            _bgmTransitionCts.Cancel();
+        }
+        catch (ObjectDisposedException)
+        {
+        }
+        _bgmTransitionCts = null;
+    }
+
+    private async Task PlayExplosionAndWaitAsync(CancellationToken token)
+    {
+        var settings = _settingsService.Load();
+        if (!settings.EnableSound)
+        {
+            return;
+        }
+
+        var fullPath = Path.Combine(SoundsFolder, ExplosionSoundFile);
+        if (!File.Exists(fullPath))
+        {
+            return;
+        }
+
+        var tcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var player = new MediaPlayer
+        {
+            Volume = Math.Clamp(settings.SfxVolume, 0.0, 1.0)
+        };
+
+        void Complete()
+        {
+            player.MediaEnded -= OnEnded;
+            player.MediaFailed -= OnFailed;
+            player.Close();
+            _activeSfxPlayers.Remove(player);
+            tcs.TrySetResult();
+        }
+
+        void OnEnded(object? sender, EventArgs e) => Complete();
+        void OnFailed(object? sender, ExceptionEventArgs e) => Complete();
+
+        player.MediaEnded += OnEnded;
+        player.MediaFailed += OnFailed;
+        _activeSfxPlayers.Add(player);
+
+        player.Open(new Uri(fullPath, UriKind.Absolute));
+        player.Play();
+
+        using var reg = token.Register(() => tcs.TrySetCanceled(token));
+        var completed = await Task.WhenAny(tcs.Task, Task.Delay(TimeSpan.FromSeconds(5), token));
+        if (completed != tcs.Task)
+        {
+            Complete();
+        }
+        else
+        {
+            await tcs.Task;
         }
     }
 

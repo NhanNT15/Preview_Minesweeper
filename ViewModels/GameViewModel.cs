@@ -111,6 +111,7 @@ public partial class GameViewModel : ObservableObject
         GameStatus = GameResultState.Ready;
         Smiley = SmileyState.Smile;
         StatusMessage = string.Empty;
+        _audioService.PlayLobbyBgm();
     }
 
     [RelayCommand]
@@ -199,6 +200,7 @@ public partial class GameViewModel : ObservableObject
         {
             _timer.Start();
             Smiley = SmileyState.Smile;
+            _audioService.PlayGameBgm();
         }
         else if (newState == GameResultState.Won)
         {
@@ -206,6 +208,7 @@ public partial class GameViewModel : ObservableObject
             Smiley = SmileyState.Cool;
             StatusMessage = "You won!";
             _audioService.PlayWin();
+            _audioService.PlayLobbyBgm();
             await SaveResultAsync("Won");
         }
         else if (newState == GameResultState.Lost)
@@ -213,7 +216,7 @@ public partial class GameViewModel : ObservableObject
             _timer.Stop();
             Smiley = SmileyState.Dead;
             StatusMessage = "Game over!";
-            _audioService.PlayLoss();
+            _ = _audioService.HandleLossAudioAsync();
             await SaveResultAsync("Lost");
         }
     }

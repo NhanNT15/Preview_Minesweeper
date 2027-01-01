@@ -1,9 +1,15 @@
 # Project Progress
 
 ## Current Status
-- Completed phases: Phase 1 (Data layer & models), Phase 2 (Core gameplay, navigation, basic Login & Game views), Phase 3 (History, Leaderboard, Settings & SQL error handling), Phase 4 (Classic & Modern themes, live theme switching, Smiley expression feedback, window auto-sizing & sound effects), UI/UX Theme Overhaul (independent Win98/XP Classic & AI Blue Gradient Modern themes), UI/UX Polish (Classic ComboBox contrast, Modern Dark/Light mode, User Badge, window auto-recentering), Dark Mode Icon Contrast & History Refresh Feedback, Custom Audio Scaffolding & Updated Settings UI, Auto-Hide Status Messages & Nav Button Icons, Smooth Toggle Switch Animation.
+- Completed phases: Phase 1 (Data layer & models), Phase 2 (Core gameplay, navigation, basic Login & Game views), Phase 3 (History, Leaderboard, Settings & SQL error handling), Phase 4 (Classic & Modern themes, live theme switching, Smiley expression feedback, window auto-sizing & sound effects), UI/UX Theme Overhaul (independent Win98/XP Classic & AI Blue Gradient Modern themes), UI/UX Polish (Classic ComboBox contrast, Modern Dark/Light mode, User Badge, window auto-recentering), Dark Mode Icon Contrast & History Refresh Feedback, Custom Audio Scaffolding & Updated Settings UI, Auto-Hide Status Messages & Nav Button Icons, Smooth Toggle Switch Animation, Dynamic State-Based BGM.
 - Build status: `dotnet build TN_Minesweeper.slnx` compiled with 0 C# errors.
 - Last updated: 2027-01-01.
+
+## Files Modified in Dynamic State-Based BGM
+- `Services/AudioService.cs` — Added `BgmLobbyFile` (`bgm_1.mp3`), `BgmGameFile` (`bgm_2.mp3`), and `ExplosionDelayAfterLossMs` (`1000`); implemented `PlayLobbyBgm()`, `PlayGameBgm()`, `StopBgm()`, and `HandleLossAudioAsync()` (stops `bgm_2`, waits for `explosion.wav` + delay with `CancellationTokenSource` guard, then resumes `bgm_1`); updated `UpdateBgmState()` to preserve the active track without restarting unnecessarily.
+- `App.xaml.cs` — Starts `PlayLobbyBgm()` on startup.
+- `ViewModels/GameViewModel.cs` — Switches to `PlayGameBgm()` on first click, `PlayLobbyBgm()` on reset/new game/win, and calls `HandleLossAudioAsync()` on loss.
+- `ViewModels/MainViewModel.cs` — Calls `PlayLobbyBgm()` when navigating to History or Settings so mid-game exits return to lobby music.
 
 ## Files Modified in Smooth Toggle Switch Animation
 - `Resources/Themes/ModernTheme.xaml` & `Resources/Themes/ModernDarkTheme.xaml` — Replaced instant `HorizontalAlignment` swap on the `CheckBox` toggle switch thumb with a named `TranslateTransform` (`ThumbTransform`) and `Storyboard` `DoubleAnimation` (`0:0:0.16`, `CubicEase` `EaseOut`, `0` ↔ `20`) inside `IsChecked` `EnterActions`/`ExitActions`. `ClassicTheme.xaml` left untouched.

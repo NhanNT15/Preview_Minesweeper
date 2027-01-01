@@ -18,7 +18,7 @@ namespace TN_Minesweeper
             ThemeService.ApplyTheme(settings.ThemeMode, settings.IsDarkMode);
 
             _audioService = new AudioService(settingsService);
-            _audioService.StartBgm();
+            _audioService.PlayLobbyBgm();
         }
 
         protected override void OnExit(ExitEventArgs e)
