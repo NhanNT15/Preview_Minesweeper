@@ -33,6 +33,22 @@
     <SolidColorBrush x:Key="InputBackgroundBrush" Color="#F8FAFC" />
     <SolidColorBrush x:Key="InputBorderBrush" Color="#CBD5E1" />
     <SolidColorBrush x:Key="InputFocusBorderBrush" Color="#2563EB" />
+    <SolidColorBrush x:Key="UserBadgeTextBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="FlagIconBrush" Color="#DC2626" />
+    <SolidColorBrush x:Key="QuestionIconBrush" Color="#1E3A8A" />
+    <SolidColorBrush x:Key="MineIconBrush" Color="#0F172A" />
+    <SolidColorBrush x:Key="MineExplodedBackgroundBrush" Color="#EF4444" />
+    <SolidColorBrush x:Key="SmileyBackgroundBrush" Color="#EFF6FF" />
+    <SolidColorBrush x:Key="SmileyBorderBrush" Color="#93C5FD" />
+
+    <!-- User Badge Style (Modern Translucent Pill) -->
+    <Style x:Key="UserBadgeBorderStyle" TargetType="Border">
+        <Setter Property="Background" Value="#30FFFFFF" />
+        <Setter Property="BorderBrush" Value="#70FFFFFF" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="Padding" Value="10,3" />
+    </Style>
 
     <!-- Card Container Style (Rounded Modern Card) -->
     <Style x:Key="CardBorderStyle" TargetType="Border">
@@ -165,8 +181,8 @@
         <Setter Property="Width" Value="42" />
         <Setter Property="Height" Value="38" />
         <Setter Property="FontSize" Value="20" />
-        <Setter Property="Background" Value="#EFF6FF" />
-        <Setter Property="BorderBrush" Value="#93C5FD" />
+        <Setter Property="Background" Value="{DynamicResource SmileyBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource SmileyBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Template">
@@ -249,6 +265,9 @@
                             <Setter TargetName="Track" Property="Background" Value="{StaticResource AccentBrush}" />
                             <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right" />
                             <Setter TargetName="Thumb" Property="Margin" Value="0,0,3,0" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -434,11 +453,39 @@
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
                             CornerRadius="5">
-                        <TextBlock x:Name="CellText"
-                                   HorizontalAlignment="Center"
-                                   VerticalAlignment="Center"
-                                   FontWeight="Bold"
-                                   FontSize="13" />
+                        <Grid>
+                            <TextBlock x:Name="CellText"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       FontWeight="Bold"
+                                       FontSize="13" />
+                            <Path x:Name="FlagIcon"
+                                  Data="M 5,2 L 5,14 M 5,2.5 L 12.5,5.5 L 5,8.5 Z"
+                                  Fill="{DynamicResource FlagIconBrush}"
+                                  Stroke="{DynamicResource FlagIconBrush}"
+                                  StrokeThickness="1.3"
+                                  HorizontalAlignment="Center"
+                                  VerticalAlignment="Center"
+                                  Width="15" Height="15" Stretch="Uniform"
+                                  Visibility="Collapsed" />
+                            <Path x:Name="MineIcon"
+                                  Data="M 8,1 L 8,15 M 1,8 L 15,8 M 3,3 L 13,13 M 13,3 L 3,13 M 8,4 A 4,4 0 1 1 7.99,4 Z"
+                                  Fill="{DynamicResource MineIconBrush}"
+                                  Stroke="{DynamicResource MineIconBrush}"
+                                  StrokeThickness="1.4"
+                                  HorizontalAlignment="Center"
+                                  VerticalAlignment="Center"
+                                  Width="15" Height="15" Stretch="Uniform"
+                                  Visibility="Collapsed" />
+                            <Path x:Name="WrongFlagIcon"
+                                  Data="M 2.5,2.5 L 12.5,12.5 M 12.5,2.5 L 2.5,12.5"
+                                  Stroke="{DynamicResource FlagIconBrush}"
+                                  StrokeThickness="2.2"
+                                  HorizontalAlignment="Center"
+                                  VerticalAlignment="Center"
+                                  Width="14" Height="14" Stretch="Uniform"
+                                  Visibility="Collapsed" />
+                        </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
                         <MultiDataTrigger>
@@ -454,29 +501,26 @@
                             <Setter TargetName="CellBorder" Property="BorderThickness" Value="0.5" />
                         </DataTrigger>
                         <DataTrigger Binding="{Binding IsFlagged}" Value="True">
-                            <Setter TargetName="CellText" Property="Text" Value="🚩" />
-                            <Setter TargetName="CellText" Property="FontSize" Value="12" />
+                            <Setter TargetName="FlagIcon" Property="Visibility" Value="Visible" />
                         </DataTrigger>
                         <DataTrigger Binding="{Binding IsQuestion}" Value="True">
                             <Setter TargetName="CellText" Property="Text" Value="?" />
-                            <Setter TargetName="CellText" Property="Foreground" Value="#1E3A8A" />
+                            <Setter TargetName="CellText" Property="Foreground" Value="{DynamicResource QuestionIconBrush}" />
                         </DataTrigger>
                         <DataTrigger Binding="{Binding IsWrongFlag}" Value="True">
                             <Setter TargetName="CellBorder" Property="Background" Value="#FEE2E2" />
-                            <Setter TargetName="CellText" Property="Text" Value="❌" />
-                            <Setter TargetName="CellText" Property="FontSize" Value="12" />
+                            <Setter TargetName="WrongFlagIcon" Property="Visibility" Value="Visible" />
                         </DataTrigger>
                         <MultiDataTrigger>
                             <MultiDataTrigger.Conditions>
                                 <Condition Binding="{Binding IsRevealed}" Value="True" />
                                 <Condition Binding="{Binding IsMine}" Value="True" />
                             </MultiDataTrigger.Conditions>
-                            <Setter TargetName="CellText" Property="Text" Value="💣" />
-                            <Setter TargetName="CellText" Property="FontSize" Value="12" />
+                            <Setter TargetName="MineIcon" Property="Visibility" Value="Visible" />
                         </MultiDataTrigger>
                         <DataTrigger Binding="{Binding IsExploded}" Value="True">
-                            <Setter TargetName="CellBorder" Property="Background" Value="#EF4444" />
-                            <Setter TargetName="CellText" Property="Text" Value="💣" />
+                            <Setter TargetName="CellBorder" Property="Background" Value="{DynamicResource MineExplodedBackgroundBrush}" />
+                            <Setter TargetName="MineIcon" Property="Visibility" Value="Visible" />
                         </DataTrigger>
                         <MultiDataTrigger>
                             <MultiDataTrigger.Conditions>

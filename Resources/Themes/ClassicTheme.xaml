@@ -22,6 +22,22 @@
     <SolidColorBrush x:Key="InputBackgroundBrush" Color="#FFFFFF" />
     <SolidColorBrush x:Key="InputBorderBrush" Color="#808080" />
     <SolidColorBrush x:Key="InputFocusBorderBrush" Color="#000080" />
+    <SolidColorBrush x:Key="UserBadgeTextBrush" Color="#000080" />
+    <SolidColorBrush x:Key="FlagIconBrush" Color="#DC2626" />
+    <SolidColorBrush x:Key="QuestionIconBrush" Color="#222222" />
+    <SolidColorBrush x:Key="MineIconBrush" Color="#111111" />
+    <SolidColorBrush x:Key="MineExplodedBackgroundBrush" Color="#E53935" />
+    <SolidColorBrush x:Key="SmileyBackgroundBrush" Color="#C0C0C0" />
+    <SolidColorBrush x:Key="SmileyBorderBrush" Color="#808080" />
+
+    <!-- User Badge Style (Win98 Sunken Bevel) -->
+    <Style x:Key="UserBadgeBorderStyle" TargetType="Border">
+        <Setter Property="Background" Value="#D4D0C8" />
+        <Setter Property="BorderBrush" Value="#808080" />
+        <Setter Property="BorderThickness" Value="1,1,1,1" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="Padding" Value="8,2" />
+    </Style>
 
     <!-- Card Container Style (Win98 Raised Bevel) -->
     <Style x:Key="CardBorderStyle" TargetType="Border">
@@ -105,6 +121,8 @@
         <Setter Property="Height" Value="36" />
         <Setter Property="Padding" Value="0" />
         <Setter Property="FontSize" Value="20" />
+        <Setter Property="Background" Value="{DynamicResource SmileyBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource SmileyBorderBrush}" />
         <Setter Property="Cursor" Value="Hand" />
     </Style>
 
@@ -155,6 +173,10 @@
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="CheckMark" Property="Visibility" Value="Visible" />
                         </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Foreground" Value="#808080" />
+                            <Setter Property="Opacity" Value="0.7" />
+                        </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
@@ -166,12 +188,27 @@
         <Setter Property="Padding" Value="6,3" />
         <Setter Property="Background" Value="#FFFFFF" />
         <Setter Property="Foreground" Value="#111111" />
-        <Style.Triggers>
-            <Trigger Property="IsHighlighted" Value="True">
-                <Setter Property="Background" Value="#000080" />
-                <Setter Property="Foreground" Value="#FFFFFF" />
-            </Trigger>
-        </Style.Triggers>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ComboBoxItem">
+                    <Border x:Name="ItemBorder"
+                            Background="{TemplateBinding Background}"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsHighlighted" Value="True">
+                            <Setter TargetName="ItemBorder" Property="Background" Value="#000080" />
+                            <Setter Property="Foreground" Value="#FFFFFF" />
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="ItemBorder" Property="Background" Value="#000080" />
+                            <Setter Property="Foreground" Value="#FFFFFF" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
 
     <!-- Classic Win98 ComboBox -->
@@ -300,11 +337,39 @@
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}">
-                        <TextBlock x:Name="CellText"
-                                   HorizontalAlignment="Center"
-                                   VerticalAlignment="Center"
-                                   FontWeight="Bold"
-                                   FontSize="14" />
+                        <Grid>
+                            <TextBlock x:Name="CellText"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       FontWeight="Bold"
+                                       FontSize="14" />
+                            <Path x:Name="FlagIcon"
+                                  Data="M 5,2 L 5,14 M 5,2.5 L 12.5,5.5 L 5,8.5 Z"
+                                  Fill="{DynamicResource FlagIconBrush}"
+                                  Stroke="{DynamicResource FlagIconBrush}"
+                                  StrokeThickness="1.3"
+                                  HorizontalAlignment="Center"
+                                  VerticalAlignment="Center"
+                                  Width="15" Height="15" Stretch="Uniform"
+                                  Visibility="Collapsed" />
+                            <Path x:Name="MineIcon"
+                                  Data="M 8,1 L 8,15 M 1,8 L 15,8 M 3,3 L 13,13 M 13,3 L 3,13 M 8,4 A 4,4 0 1 1 7.99,4 Z"
+                                  Fill="{DynamicResource MineIconBrush}"
+                                  Stroke="{DynamicResource MineIconBrush}"
+                                  StrokeThickness="1.4"
+                                  HorizontalAlignment="Center"
+                                  VerticalAlignment="Center"
+                                  Width="15" Height="15" Stretch="Uniform"
+                                  Visibility="Collapsed" />
+                            <Path x:Name="WrongFlagIcon"
+                                  Data="M 2.5,2.5 L 12.5,12.5 M 12.5,2.5 L 2.5,12.5"
+                                  Stroke="{DynamicResource FlagIconBrush}"
+                                  StrokeThickness="2.2"
+                                  HorizontalAlignment="Center"
+                                  VerticalAlignment="Center"
+                                  Width="14" Height="14" Stretch="Uniform"
+                                  Visibility="Collapsed" />
+                        </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsPressed" Value="True">
@@ -317,29 +382,26 @@
                             <Setter TargetName="CellBorder" Property="BorderThickness" Value="0.5" />
                         </DataTrigger>
                         <DataTrigger Binding="{Binding IsFlagged}" Value="True">
-                            <Setter TargetName="CellText" Property="Text" Value="🚩" />
-                            <Setter TargetName="CellText" Property="FontSize" Value="13" />
+                            <Setter TargetName="FlagIcon" Property="Visibility" Value="Visible" />
                         </DataTrigger>
                         <DataTrigger Binding="{Binding IsQuestion}" Value="True">
                             <Setter TargetName="CellText" Property="Text" Value="?" />
-                            <Setter TargetName="CellText" Property="Foreground" Value="#222222" />
+                            <Setter TargetName="CellText" Property="Foreground" Value="{DynamicResource QuestionIconBrush}" />
                         </DataTrigger>
                         <DataTrigger Binding="{Binding IsWrongFlag}" Value="True">
                             <Setter TargetName="CellBorder" Property="Background" Value="#FFD6D6" />
-                            <Setter TargetName="CellText" Property="Text" Value="❌" />
-                            <Setter TargetName="CellText" Property="FontSize" Value="13" />
+                            <Setter TargetName="WrongFlagIcon" Property="Visibility" Value="Visible" />
                         </DataTrigger>
                         <MultiDataTrigger>
                             <MultiDataTrigger.Conditions>
                                 <Condition Binding="{Binding IsRevealed}" Value="True" />
                                 <Condition Binding="{Binding IsMine}" Value="True" />
                             </MultiDataTrigger.Conditions>
-                            <Setter TargetName="CellText" Property="Text" Value="💣" />
-                            <Setter TargetName="CellText" Property="FontSize" Value="13" />
+                            <Setter TargetName="MineIcon" Property="Visibility" Value="Visible" />
                         </MultiDataTrigger>
                         <DataTrigger Binding="{Binding IsExploded}" Value="True">
-                            <Setter TargetName="CellBorder" Property="Background" Value="#E53935" />
-                            <Setter TargetName="CellText" Property="Text" Value="💣" />
+                            <Setter TargetName="CellBorder" Property="Background" Value="{DynamicResource MineExplodedBackgroundBrush}" />
+                            <Setter TargetName="MineIcon" Property="Visibility" Value="Visible" />
                         </DataTrigger>
                         <MultiDataTrigger>
                             <MultiDataTrigger.Conditions>

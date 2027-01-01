@@ -8,7 +8,8 @@
         MinWidth="520"
         ResizeMode="CanMinimize"
         Background="{DynamicResource AppBackgroundBrush}"
-        WindowStartupLocation="CenterScreen">
+        WindowStartupLocation="CenterScreen"
+        SizeChanged="Window_SizeChanged">
     <Window.DataContext>
         <vm:MainViewModel />
     </Window.DataContext>
@@ -22,12 +23,15 @@
                 Padding="12,8"
                 Visibility="{Binding IsLoggedIn, Converter={StaticResource BoolToVisibility}}">
             <DockPanel LastChildFill="False">
-                <TextBlock DockPanel.Dock="Left"
-                           Text="{Binding CurrentUser.Username, StringFormat=Player: {0}}"
-                           Foreground="{DynamicResource NavTextBrush}"
-                           FontWeight="SemiBold"
-                           VerticalAlignment="Center"
-                           Margin="0,0,16,0" />
+                <Border DockPanel.Dock="Left"
+                        Style="{DynamicResource UserBadgeBorderStyle}"
+                        VerticalAlignment="Center"
+                        Margin="0,0,14,0">
+                    <TextBlock Text="{Binding CurrentUser.Username, StringFormat=👤 {0}}"
+                               Foreground="{DynamicResource UserBadgeTextBrush}"
+                               FontWeight="Bold"
+                               VerticalAlignment="Center" />
+                </Border>
 
                 <Button DockPanel.Dock="Left"
                         Content="Game"

@@ -9,8 +9,9 @@ public static class ThemeService
 {
     private const string ClassicUri = "Resources/Themes/ClassicTheme.xaml";
     private const string ModernUri = "Resources/Themes/ModernTheme.xaml";
+    private const string ModernDarkUri = "Resources/Themes/ModernDarkTheme.xaml";
 
-    public static void ApplyTheme(string? themeMode)
+    public static void ApplyTheme(string? themeMode, bool isDarkMode = false)
     {
         var app = Application.Current;
         if (app is null)
@@ -19,7 +20,8 @@ public static class ThemeService
         }
 
         var isModern = string.Equals(themeMode, "Modern", StringComparison.OrdinalIgnoreCase);
-        var targetUri = new Uri(isModern ? ModernUri : ClassicUri, UriKind.Relative);
+        var target = isModern ? (isDarkMode ? ModernDarkUri : ModernUri) : ClassicUri;
+        var targetUri = new Uri(target, UriKind.Relative);
 
         var dictionaries = app.Resources.MergedDictionaries;
         for (var i = dictionaries.Count - 1; i >= 0; i--)

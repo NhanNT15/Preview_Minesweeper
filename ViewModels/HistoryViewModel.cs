@@ -1,7 +1,7 @@
-using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Data.SqlClient;
+using System.Collections.ObjectModel;
 using TN_Minesweeper.Models;
 using TN_Minesweeper.Services;
 
@@ -31,6 +31,9 @@ public partial class HistoryViewModel : ObservableObject
     [ObservableProperty]
     private string _errorMessage = string.Empty;
 
+    [ObservableProperty]
+    private string _statusMessage = string.Empty;
+
     public HistoryViewModel(DatabaseService databaseService, User currentUser)
     {
         _databaseService = databaseService;
@@ -47,14 +50,19 @@ public partial class HistoryViewModel : ObservableObject
     private async Task RefreshAsync()
     {
         ErrorMessage = string.Empty;
+        StatusMessage = "Loading...";
         IsLoading = true;
+        PersonalHistory.Clear();
+        Leaderboard.Clear();
         try
         {
             var historyTask = _databaseService.GetHistoryByUserAsync(_currentUser.UserId);
             var leaderboardTask = _databaseService.GetLeaderboardAsync(SelectedDifficulty, 10);
-            await Task.WhenAll(historyTask, leaderboardTask);
+            await Task.WhenAll(historyTask, leaderboardTask, Task.Delay(750));
 
-            PersonalHistory.Clear();
+            IsLoading = false;
+            StatusMessage = "Load successfully !!!";
+
             foreach (var item in historyTask.Result)
             {
                 PersonalHistory.Add(item);
@@ -64,10 +72,12 @@ public partial class HistoryViewModel : ObservableObject
         }
         catch (SqlException)
         {
+            StatusMessage = string.Empty;
             ErrorMessage = "Unable to connect to SQL Server. Please check your database connection and try again.";
         }
         catch (Exception ex)
         {
+            StatusMessage = string.Empty;
             ErrorMessage = $"Failed to load history: {ex.Message}";
         }
         finally

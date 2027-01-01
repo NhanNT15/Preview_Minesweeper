@@ -22,6 +22,11 @@ public partial class SettingsViewModel : ObservableObject
     private string _themeMode;
 
     [ObservableProperty]
+    private bool _isDarkMode;
+
+    public bool IsModernTheme => string.Equals(ThemeMode, "Modern", StringComparison.OrdinalIgnoreCase);
+
+    [ObservableProperty]
     private bool _enableQuestionMark;
 
     [ObservableProperty]
@@ -37,9 +42,12 @@ public partial class SettingsViewModel : ObservableObject
 
         _defaultDifficulty = current.Difficulty;
         _themeMode = current.ThemeMode;
+        _isDarkMode = current.IsDarkMode;
         _enableQuestionMark = current.EnableQuestionMark;
         _enableSound = current.EnableSound;
     }
+
+    partial void OnThemeModeChanged(string value) => OnPropertyChanged(nameof(IsModernTheme));
 
     [RelayCommand]
     private void Save()
@@ -48,11 +56,12 @@ public partial class SettingsViewModel : ObservableObject
         {
             Difficulty = DefaultDifficulty,
             ThemeMode = ThemeMode,
+            IsDarkMode = IsDarkMode,
             EnableQuestionMark = EnableQuestionMark,
             EnableSound = EnableSound
         });
 
-        ThemeService.ApplyTheme(ThemeMode);
+        ThemeService.ApplyTheme(ThemeMode, IsDarkMode);
         StatusMessage = "Settings saved.";
     }
 }

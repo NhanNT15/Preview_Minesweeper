@@ -12,7 +12,7 @@ namespace TN_Minesweeper
         {
             base.OnStartup(e);
             var settings = new SettingsService().Load();
-            ThemeService.ApplyTheme(settings.ThemeMode);
+            ThemeService.ApplyTheme(settings.ThemeMode, settings.IsDarkMode);
         }
     }
 }

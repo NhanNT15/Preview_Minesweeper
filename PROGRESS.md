@@ -1,9 +1,25 @@
 # Project Progress
 
 ## Current Status
-- Completed phases: Phase 1 (Data layer & models), Phase 2 (Core gameplay, navigation, basic Login & Game views), Phase 3 (History, Leaderboard, Settings & SQL error handling), Phase 4 (Classic & Modern themes, live theme switching, Smiley expression feedback, window auto-sizing & sound effects), UI/UX Theme Overhaul (independent Win98/XP Classic & AI Blue Gradient Modern themes synchronized across all screens).
+- Completed phases: Phase 1 (Data layer & models), Phase 2 (Core gameplay, navigation, basic Login & Game views), Phase 3 (History, Leaderboard, Settings & SQL error handling), Phase 4 (Classic & Modern themes, live theme switching, Smiley expression feedback, window auto-sizing & sound effects), UI/UX Theme Overhaul (independent Win98/XP Classic & AI Blue Gradient Modern themes), UI/UX Polish (Classic ComboBox contrast, Modern Dark/Light mode, User Badge, window auto-recentering), Dark Mode Icon Contrast & History Refresh Feedback.
 - Build status: `dotnet build TN_Minesweeper.slnx` succeeded (0 errors, 3 NU1903 warnings).
 - Last updated: 2027-01-01.
+
+## Files Modified in Dark Mode Icon Contrast & History Refresh Feedback
+- `Resources/Themes/ClassicTheme.xaml`, `ModernTheme.xaml`, `ModernDarkTheme.xaml` — Added `FlagIconBrush`, `QuestionIconBrush`, `MineIconBrush`, `MineExplodedBackgroundBrush`, `SmileyBackgroundBrush`, and `SmileyBorderBrush` with exact parity. Replaced dark-prone emoji glyphs (`🚩`, `❌`, `💣`) inside `CellButtonStyle` with crisp theme-colored vector `Path` icons; brightened Dark Mode icons (`#F87171` flag, `#FBBF24` `?`, `#F1F5F9` mine, `#DC2626` exploded tile) and lifted Dark Mode `SmileyButtonStyle` (`#334155` bg / `#64748B` border with `#475569`/`#38BDF8` hover).
+- `ViewModels/HistoryViewModel.cs` — Added `StatusMessage`, clears grids while loading, runs a minimum 750ms delay alongside DB queries in `RefreshAsync()`, and displays `"Load successful"` right as fresh data appears (clears `StatusMessage` on error).
+- `Views/HistoryView.xaml` — Bound status label next to `Refresh` to `StatusMessage` with `DynamicResource` styling (`SuccessTextBrush` for `"Load successful"`, `TextSecondaryBrush` while loading).
+
+## Files Modified / Created in UI/UX Polish
+- `Models/GameSettings.cs` — Added `IsDarkMode` (`bool`, default `false`).
+- `Services/ThemeService.cs` — Updated `ApplyTheme(string? themeMode, bool isDarkMode = false)` to load `ClassicTheme.xaml` (ignoring `isDarkMode`), `ModernTheme.xaml`, or `ModernDarkTheme.xaml`.
+- `App.xaml.cs` — Passes `settings.ThemeMode` and `settings.IsDarkMode` on startup.
+- `ViewModels/SettingsViewModel.cs` — Added `IsDarkMode` and `IsModernTheme`, persists `IsDarkMode`, and calls `ThemeService.ApplyTheme(ThemeMode, IsDarkMode)` on save.
+- `Views/SettingsView.xaml` — Added `Dark Mode` checkbox/toggle bound to `IsDarkMode` (`IsEnabled="{Binding IsModernTheme}"`) with muted hint when Classic is selected.
+- `Resources/Themes/ClassicTheme.xaml` — Fixed `ComboBoxItem` selection/highlight contrast (`#000080` bg / `#FFFFFF` fg), added disabled `CheckBox` trigger, `UserBadgeTextBrush`, and `UserBadgeBorderStyle`.
+- `Resources/Themes/ModernTheme.xaml` — Added disabled `CheckBox` trigger, `UserBadgeTextBrush`, and `UserBadgeBorderStyle`.
+- `Resources/Themes/ModernDarkTheme.xaml` — Created dark blue/slate Modern theme with exact `DynamicResource` key parity across all three themes.
+- `MainWindow.xaml` & `MainWindow.xaml.cs` — Wrapped active username in `UserBadgeBorderStyle` pill/bevel badge and added `Window_SizeChanged` to re-center within `SystemParameters.WorkArea` without overlapping the taskbar.
 
 ## Files Modified in UI/UX Theme Overhaul
 - `Resources/Themes/ClassicTheme.xaml` — Authentic Win98/XP theme: `#C0C0C0` surface, crisp 3D raised/sunken bevel buttons (with 1px press shift), sunken `TextBox`, square sunken `CheckBox`, Win98 `ComboBox` dropdown, bordered `TabControl`/`DataGrid`, black/red LED counters, and classic board tiles.
@@ -13,9 +29,9 @@
 - `Views/HistoryView.xaml` — Constrained size (`Width="760"`, `MaxHeight="560"`) with scrollable `DataGrid`s, wrapped in `CardBorderStyle`, applied `PrimaryButtonStyle` to `Refresh`, and replaced all hardcoded colors with `DynamicResource`.
 - `Views/SettingsView.xaml` — Wrapped in `CardBorderStyle`, applied `PrimaryButtonStyle` to `Save`, and replaced all hardcoded colors with `DynamicResource`.
 
-## Shared Theme `DynamicResource` Keys (Exact Parity in Both Themes)
-- **Brushes:** `AppBackgroundBrush`, `NavBackgroundBrush`, `NavBorderBrush`, `NavTextBrush`, `NavStatusTextBrush`, `PanelBackgroundBrush`, `PanelBorderBrush`, `CardBackgroundBrush`, `CardBorderBrush`, `LedBackgroundBrush`, `LedForegroundBrush`, `TextPrimaryBrush`, `TextSecondaryBrush`, `AccentBrush`, `SuccessTextBrush`, `ErrorTextBrush`, `ErrorBackgroundBrush`, `ErrorBorderBrush`, `InputBackgroundBrush`, `InputBorderBrush`, `InputFocusBorderBrush`.
-- **Named Styles:** `CardBorderStyle`, `LedPanelStyle`, `LedTextStyle`, `PrimaryButtonStyle`, `NavButtonStyle`, `SmileyButtonStyle`, `CellButtonStyle`.
+## Shared Theme `DynamicResource` Keys (Exact Parity in All 3 Themes)
+- **Brushes:** `AppBackgroundBrush`, `NavBackgroundBrush`, `NavBorderBrush`, `NavTextBrush`, `NavStatusTextBrush`, `PanelBackgroundBrush`, `PanelBorderBrush`, `CardBackgroundBrush`, `CardBorderBrush`, `LedBackgroundBrush`, `LedForegroundBrush`, `TextPrimaryBrush`, `TextSecondaryBrush`, `AccentBrush`, `SuccessTextBrush`, `ErrorTextBrush`, `ErrorBackgroundBrush`, `ErrorBorderBrush`, `InputBackgroundBrush`, `InputBorderBrush`, `InputFocusBorderBrush`, `UserBadgeTextBrush`, `FlagIconBrush`, `QuestionIconBrush`, `MineIconBrush`, `MineExplodedBackgroundBrush`, `SmileyBackgroundBrush`, `SmileyBorderBrush`.
+- **Named Styles:** `CardBorderStyle`, `LedPanelStyle`, `LedTextStyle`, `PrimaryButtonStyle`, `NavButtonStyle`, `SmileyButtonStyle`, `CellButtonStyle`, `UserBadgeBorderStyle`.
 - **Implicit Styles:** `Button`, `TextBox`, `CheckBox` (Win98 checkbox / Modern toggle switch), `ComboBox`, `ComboBoxItem`, `TabControl`, `TabItem`, `DataGrid`, `DataGridColumnHeader` (+ `DataGridRow` hover in Modern).
 
 ## Files Created / Modified in Phase 4

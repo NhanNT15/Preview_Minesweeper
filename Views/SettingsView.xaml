@@ -31,7 +31,27 @@
                       SelectedItem="{Binding ThemeMode}"
                       Width="240"
                       HorizontalAlignment="Left"
-                      Margin="0,0,0,16" />
+                      Margin="0,0,0,12" />
+
+            <CheckBox Content="Dark Mode"
+                      IsChecked="{Binding IsDarkMode}"
+                      IsEnabled="{Binding IsModernTheme}"
+                      Margin="0,0,0,4" />
+            <TextBlock Text="Dark mode is only available in Modern theme."
+                       Foreground="{DynamicResource TextSecondaryBrush}"
+                       FontSize="11.5"
+                       Margin="0,0,0,14">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsModernTheme}" Value="False">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
 
             <CheckBox Content="Enable Question Mark (?) on right-click"
                       IsChecked="{Binding EnableQuestionMark}"
