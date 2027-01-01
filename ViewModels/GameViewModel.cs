@@ -23,6 +23,7 @@ public partial class GameViewModel : ObservableObject
 {
     private readonly DatabaseService _databaseService;
     private readonly SettingsService _settingsService;
+    private readonly AudioService _audioService;
     private readonly User _currentUser;
     private readonly DispatcherTimer _timer;
     private GameSettings _settings;
@@ -67,6 +68,7 @@ public partial class GameViewModel : ObservableObject
     {
         _databaseService = databaseService;
         _settingsService = settingsService;
+        _audioService = new AudioService(settingsService);
         _currentUser = currentUser;
         _settings = _settingsService.Load();
 
@@ -124,6 +126,24 @@ public partial class GameViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private void CellPress()
+    {
+        if (GameStatus is GameResultState.Ready or GameResultState.Playing)
+        {
+            Smiley = SmileyState.Surprised;
+        }
+    }
+
+    [RelayCommand]
+    private void CellRelease()
+    {
+        if (GameStatus is GameResultState.Ready or GameResultState.Playing)
+        {
+            Smiley = SmileyState.Smile;
+        }
+    }
+
+    [RelayCommand]
     private async Task CellLeftClickAsync(Cell? cell)
     {
         if (cell is null || GameStatus is GameResultState.Won or GameResultState.Lost)
@@ -133,6 +153,10 @@ public partial class GameViewModel : ObservableObject
 
         var previousState = Board.State;
         var newState = Board.RevealCell(cell);
+        if (newState == GameResultState.Playing)
+        {
+            _audioService.PlayReveal();
+        }
         await HandleStateTransitionAsync(previousState, newState);
     }
 
@@ -146,6 +170,7 @@ public partial class GameViewModel : ObservableObject
 
         Board.ToggleMark(cell, _settings.EnableQuestionMark);
         RemainingMines = Board.TotalMines - Board.FlagCount;
+        _audioService.PlayFlag();
     }
 
     [RelayCommand]
@@ -158,6 +183,10 @@ public partial class GameViewModel : ObservableObject
 
         var previousState = Board.State;
         var newState = Board.ChordCell(cell);
+        if (newState == GameResultState.Playing)
+        {
+            _audioService.PlayReveal();
+        }
         await HandleStateTransitionAsync(previousState, newState);
     }
 
@@ -176,6 +205,7 @@ public partial class GameViewModel : ObservableObject
             _timer.Stop();
             Smiley = SmileyState.Cool;
             StatusMessage = "You won!";
+            _audioService.PlayWin();
             await SaveResultAsync("Won");
         }
         else if (newState == GameResultState.Lost)
@@ -183,6 +213,7 @@ public partial class GameViewModel : ObservableObject
             _timer.Stop();
             Smiley = SmileyState.Dead;
             StatusMessage = "Game over!";
+            _audioService.PlayLoss();
             await SaveResultAsync("Lost");
         }
     }

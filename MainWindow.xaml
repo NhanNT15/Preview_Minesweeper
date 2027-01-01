@@ -3,11 +3,11 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="clr-namespace:TN_Minesweeper.ViewModels"
         Title="Minesweeper"
-        Height="620"
-        Width="940"
+        SizeToContent="WidthAndHeight"
         MinHeight="460"
         MinWidth="520"
-        Background="#C0C0C0"
+        ResizeMode="CanMinimize"
+        Background="{DynamicResource AppBackgroundBrush}"
         WindowStartupLocation="CenterScreen">
     <Window.DataContext>
         <vm:MainViewModel />
@@ -16,8 +16,8 @@
     <DockPanel>
         <!-- Top navigation bar (visible after login) -->
         <Border DockPanel.Dock="Top"
-                Background="#D9D9D9"
-                BorderBrush="#808080"
+                Background="{DynamicResource NavBackgroundBrush}"
+                BorderBrush="{DynamicResource NavBorderBrush}"
                 BorderThickness="0,0,0,1"
                 Padding="12,8"
                 Visibility="{Binding IsLoggedIn, Converter={StaticResource BoolToVisibility}}">

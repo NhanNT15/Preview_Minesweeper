@@ -5,22 +5,28 @@
              xmlns:views="clr-namespace:TN_Minesweeper.Views"
              StartupUri="MainWindow.xaml">
     <Application.Resources>
-        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Resources/Themes/ClassicTheme.xaml" />
+            </ResourceDictionary.MergedDictionaries>
 
-        <DataTemplate DataType="{x:Type vm:LoginViewModel}">
-            <views:LoginView />
-        </DataTemplate>
+            <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
 
-        <DataTemplate DataType="{x:Type vm:GameViewModel}">
-            <views:GameView />
-        </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:LoginViewModel}">
+                <views:LoginView />
+            </DataTemplate>
 
-        <DataTemplate DataType="{x:Type vm:HistoryViewModel}">
-            <views:HistoryView />
-        </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:GameViewModel}">
+                <views:GameView />
+            </DataTemplate>
 
-        <DataTemplate DataType="{x:Type vm:SettingsViewModel}">
-            <views:SettingsView />
-        </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:HistoryViewModel}">
+                <views:HistoryView />
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vm:SettingsViewModel}">
+                <views:SettingsView />
+            </DataTemplate>
+        </ResourceDictionary>
     </Application.Resources>
 </Application>

@@ -52,6 +52,7 @@ public partial class SettingsViewModel : ObservableObject
             EnableSound = EnableSound
         });
 
+        ThemeService.ApplyTheme(ThemeMode);
         StatusMessage = "Settings saved.";
     }
 }
