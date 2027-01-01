@@ -55,11 +55,67 @@
 
             <CheckBox Content="Enable Question Mark (?) on right-click"
                       IsChecked="{Binding EnableQuestionMark}"
-                      Margin="0,0,0,12" />
+                      Margin="0,0,0,16" />
 
-            <CheckBox Content="Enable Sound effects"
+            <TextBlock Text="Audio"
+                       Foreground="{DynamicResource TextPrimaryBrush}"
+                       FontSize="14"
+                       FontWeight="SemiBold"
+                       Margin="0,0,0,10" />
+
+            <CheckBox Content="Sound Effects (SFX)"
                       IsChecked="{Binding EnableSound}"
-                      Margin="0,0,0,20" />
+                      Margin="0,0,0,6" />
+            <Grid Margin="0,0,0,12" IsEnabled="{Binding EnableSound}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="42" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="SFX Volume"
+                           Foreground="{DynamicResource TextSecondaryBrush}"
+                           VerticalAlignment="Center"
+                           Margin="0,0,10,0" />
+                <Slider Grid.Column="1"
+                        Minimum="0"
+                        Maximum="1"
+                        TickFrequency="0.05"
+                        IsSnapToTickEnabled="True"
+                        Value="{Binding SfxVolume}"
+                        VerticalAlignment="Center" />
+                <TextBlock Grid.Column="2"
+                           Text="{Binding SfxVolumePercent}"
+                           Foreground="{DynamicResource TextPrimaryBrush}"
+                           HorizontalAlignment="Right"
+                           VerticalAlignment="Center" />
+            </Grid>
+
+            <CheckBox Content="Background Music"
+                      IsChecked="{Binding EnableMusic}"
+                      Margin="0,0,0,6" />
+            <Grid Margin="0,0,0,20" IsEnabled="{Binding EnableMusic}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="42" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="Music Volume"
+                           Foreground="{DynamicResource TextSecondaryBrush}"
+                           VerticalAlignment="Center"
+                           Margin="0,0,10,0" />
+                <Slider Grid.Column="1"
+                        Minimum="0"
+                        Maximum="1"
+                        TickFrequency="0.05"
+                        IsSnapToTickEnabled="True"
+                        Value="{Binding MusicVolume}"
+                        VerticalAlignment="Center" />
+                <TextBlock Grid.Column="2"
+                           Text="{Binding MusicVolumePercent}"
+                           Foreground="{DynamicResource TextPrimaryBrush}"
+                           HorizontalAlignment="Right"
+                           VerticalAlignment="Center" />
+            </Grid>
 
             <StackPanel Orientation="Horizontal">
                 <Button Content="Save"

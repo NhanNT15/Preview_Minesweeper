@@ -10,4 +10,7 @@ public class GameSettings
     public bool IsDarkMode { get; set; } = false;
     public bool EnableQuestionMark { get; set; } = true;
     public bool EnableSound { get; set; } = true;
+    public bool EnableMusic { get; set; } = true;
+    public double SfxVolume { get; set; } = 0.8;
+    public double MusicVolume { get; set; } = 0.4;
 }

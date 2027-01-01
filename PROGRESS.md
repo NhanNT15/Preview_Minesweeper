@@ -1,9 +1,18 @@
 # Project Progress
 
 ## Current Status
-- Completed phases: Phase 1 (Data layer & models), Phase 2 (Core gameplay, navigation, basic Login & Game views), Phase 3 (History, Leaderboard, Settings & SQL error handling), Phase 4 (Classic & Modern themes, live theme switching, Smiley expression feedback, window auto-sizing & sound effects), UI/UX Theme Overhaul (independent Win98/XP Classic & AI Blue Gradient Modern themes), UI/UX Polish (Classic ComboBox contrast, Modern Dark/Light mode, User Badge, window auto-recentering), Dark Mode Icon Contrast & History Refresh Feedback.
-- Build status: `dotnet build TN_Minesweeper.slnx` succeeded (0 errors, 3 NU1903 warnings).
+- Completed phases: Phase 1 (Data layer & models), Phase 2 (Core gameplay, navigation, basic Login & Game views), Phase 3 (History, Leaderboard, Settings & SQL error handling), Phase 4 (Classic & Modern themes, live theme switching, Smiley expression feedback, window auto-sizing & sound effects), UI/UX Theme Overhaul (independent Win98/XP Classic & AI Blue Gradient Modern themes), UI/UX Polish (Classic ComboBox contrast, Modern Dark/Light mode, User Badge, window auto-recentering), Dark Mode Icon Contrast & History Refresh Feedback, Custom Audio Scaffolding & Updated Settings UI.
+- Build status: `dotnet build TN_Minesweeper.slnx` compiled with 0 C# errors (copy step blocked by running `TN_Minesweeper (27308)` process).
 - Last updated: 2027-01-01.
+
+## Files Created / Modified in Custom Audio Scaffolding & Updated Settings UI
+- `Resources/Sounds/README.txt` — Added asset folder placeholder listing expected filenames (`click.wav`, `flag.wav`, `explosion.wav`, `win.wav`, `bgm.mp3`).
+- `TN_Minesweeper.csproj` — Added `Resources\Sounds\**\*` with `CopyToOutputDirectory="PreserveNewest"`.
+- `Models/GameSettings.cs` — Added `EnableMusic` (`true`), `SfxVolume` (`0.8`), and `MusicVolume` (`0.4`).
+- `Services/AudioService.cs` — Upgraded to `MediaPlayer`-based SFX and looping BGM with centralized path constants at the top, silent `File.Exists` guards, volume clamping, `StartBgm()`, `StopBgm()`, `UpdateBgmState()`, and `Dispose()`.
+- `ViewModels/SettingsViewModel.cs` — Added `EnableMusic`, `SfxVolume`, `MusicVolume`, `SfxVolumePercent`, `MusicVolumePercent`; persists audio settings and calls `_audioService.UpdateBgmState()` on `Save()`.
+- `Views/SettingsView.xaml` — Added `Audio` section with SFX/Music checkboxes and volume `Slider`s (0–1, tick 0.05, percentage display, disabled when muted) using `DynamicResource` keys.
+- `App.xaml.cs` — Starts BGM in `OnStartup` and stops/disposes `AudioService` in `OnExit`.
 
 ## Files Modified in Dark Mode Icon Contrast & History Refresh Feedback
 - `Resources/Themes/ClassicTheme.xaml`, `ModernTheme.xaml`, `ModernDarkTheme.xaml` — Added `FlagIconBrush`, `QuestionIconBrush`, `MineIconBrush`, `MineExplodedBackgroundBrush`, `SmileyBackgroundBrush`, and `SmileyBorderBrush` with exact parity. Replaced dark-prone emoji glyphs (`🚩`, `❌`, `💣`) inside `CellButtonStyle` with crisp theme-colored vector `Path` icons; brightened Dark Mode icons (`#F87171` flag, `#FBBF24` `?`, `#F1F5F9` mine, `#DC2626` exploded tile) and lifted Dark Mode `SmileyButtonStyle` (`#334155` bg / `#64748B` border with `#475569`/`#38BDF8` hover).
