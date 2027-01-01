@@ -24,31 +24,34 @@
             <DockPanel LastChildFill="False">
                 <TextBlock DockPanel.Dock="Left"
                            Text="{Binding CurrentUser.Username, StringFormat=Player: {0}}"
+                           Foreground="{DynamicResource NavTextBrush}"
                            FontWeight="SemiBold"
                            VerticalAlignment="Center"
                            Margin="0,0,16,0" />
 
                 <Button DockPanel.Dock="Left"
                         Content="Game"
+                        Style="{DynamicResource NavButtonStyle}"
                         Command="{Binding NavigateToGameCommand}"
-                        Padding="10,4" Margin="0,0,6,0" />
+                        Margin="0,0,6,0" />
                 <Button DockPanel.Dock="Left"
                         Content="History"
+                        Style="{DynamicResource NavButtonStyle}"
                         Command="{Binding NavigateToHistoryCommand}"
-                        Padding="10,4" Margin="0,0,6,0" />
+                        Margin="0,0,6,0" />
                 <Button DockPanel.Dock="Left"
                         Content="Settings"
-                        Command="{Binding NavigateToSettingsCommand}"
-                        Padding="10,4" />
+                        Style="{DynamicResource NavButtonStyle}"
+                        Command="{Binding NavigateToSettingsCommand}" />
 
                 <Button DockPanel.Dock="Right"
                         Content="Logout"
-                        Command="{Binding LogoutCommand}"
-                        Padding="10,4" />
+                        Style="{DynamicResource NavButtonStyle}"
+                        Command="{Binding LogoutCommand}" />
 
                 <TextBlock DockPanel.Dock="Right"
                            Text="{Binding StatusMessage}"
-                           Foreground="#555555"
+                           Foreground="{DynamicResource NavStatusTextBrush}"
                            FontStyle="Italic"
                            VerticalAlignment="Center"
                            Margin="0,0,16,0" />
