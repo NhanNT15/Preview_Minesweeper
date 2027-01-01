@@ -31,4 +31,7 @@ public partial class Cell : ObservableObject
 
     [ObservableProperty]
     private bool _isExploded;
+
+    [ObservableProperty]
+    private bool _isWrongFlag;
 }

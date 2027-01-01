@@ -1,0 +1,227 @@
+<UserControl x:Class="TN_Minesweeper.Views.GameView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:models="clr-namespace:TN_Minesweeper.Models"
+             Background="#C0C0C0">
+    <UserControl.Resources>
+        <Style x:Key="CellButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="28" />
+            <Setter Property="Height" Value="28" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Margin" Value="0" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Background" Value="#C0C0C0" />
+            <Setter Property="BorderBrush" Value="#FFFFFF" />
+            <Setter Property="BorderThickness" Value="2,2,1,1" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="CellBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}">
+                            <TextBlock x:Name="CellText"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       FontWeight="Bold"
+                                       FontSize="14" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <DataTrigger Binding="{Binding IsRevealed}" Value="True">
+                                <Setter TargetName="CellBorder" Property="Background" Value="#BDBDBD" />
+                                <Setter TargetName="CellBorder" Property="BorderBrush" Value="#7B7B7B" />
+                                <Setter TargetName="CellBorder" Property="BorderThickness" Value="0.5" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsFlagged}" Value="True">
+                                <Setter TargetName="CellText" Property="Text" Value="🚩" />
+                                <Setter TargetName="CellText" Property="FontSize" Value="13" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsQuestion}" Value="True">
+                                <Setter TargetName="CellText" Property="Text" Value="?" />
+                                <Setter TargetName="CellText" Property="Foreground" Value="#222222" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsWrongFlag}" Value="True">
+                                <Setter TargetName="CellBorder" Property="Background" Value="#FFD6D6" />
+                                <Setter TargetName="CellText" Property="Text" Value="❌" />
+                                <Setter TargetName="CellText" Property="FontSize" Value="13" />
+                            </DataTrigger>
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding IsRevealed}" Value="True" />
+                                    <Condition Binding="{Binding IsMine}" Value="True" />
+                                </MultiDataTrigger.Conditions>
+                                <Setter TargetName="CellText" Property="Text" Value="💣" />
+                                <Setter TargetName="CellText" Property="FontSize" Value="13" />
+                            </MultiDataTrigger>
+                            <DataTrigger Binding="{Binding IsExploded}" Value="True">
+                                <Setter TargetName="CellBorder" Property="Background" Value="#E53935" />
+                                <Setter TargetName="CellText" Property="Text" Value="💣" />
+                            </DataTrigger>
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding IsRevealed}" Value="True" />
+                                    <Condition Binding="{Binding IsMine}" Value="False" />
+                                    <Condition Binding="{Binding AdjacentMines}" Value="1" />
+                                </MultiDataTrigger.Conditions>
+                                <Setter TargetName="CellText" Property="Text" Value="1" />
+                                <Setter TargetName="CellText" Property="Foreground" Value="Blue" />
+                            </MultiDataTrigger>
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding IsRevealed}" Value="True" />
+                                    <Condition Binding="{Binding IsMine}" Value="False" />
+                                    <Condition Binding="{Binding AdjacentMines}" Value="2" />
+                                </MultiDataTrigger.Conditions>
+                                <Setter TargetName="CellText" Property="Text" Value="2" />
+                                <Setter TargetName="CellText" Property="Foreground" Value="Green" />
+                            </MultiDataTrigger>
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding IsRevealed}" Value="True" />
+                                    <Condition Binding="{Binding IsMine}" Value="False" />
+                                    <Condition Binding="{Binding AdjacentMines}" Value="3" />
+                                </MultiDataTrigger.Conditions>
+                                <Setter TargetName="CellText" Property="Text" Value="3" />
+                                <Setter TargetName="CellText" Property="Foreground" Value="Red" />
+                            </MultiDataTrigger>
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding IsRevealed}" Value="True" />
+                                    <Condition Binding="{Binding IsMine}" Value="False" />
+                                    <Condition Binding="{Binding AdjacentMines}" Value="4" />
+                                </MultiDataTrigger.Conditions>
+                                <Setter TargetName="CellText" Property="Text" Value="4" />
+                                <Setter TargetName="CellText" Property="Foreground" Value="DarkBlue" />
+                            </MultiDataTrigger>
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding IsRevealed}" Value="True" />
+                                    <Condition Binding="{Binding IsMine}" Value="False" />
+                                    <Condition Binding="{Binding AdjacentMines}" Value="5" />
+                                </MultiDataTrigger.Conditions>
+                                <Setter TargetName="CellText" Property="Text" Value="5" />
+                                <Setter TargetName="CellText" Property="Foreground" Value="DarkRed" />
+                            </MultiDataTrigger>
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding IsRevealed}" Value="True" />
+                                    <Condition Binding="{Binding IsMine}" Value="False" />
+                                    <Condition Binding="{Binding AdjacentMines}" Value="6" />
+                                </MultiDataTrigger.Conditions>
+                                <Setter TargetName="CellText" Property="Text" Value="6" />
+                                <Setter TargetName="CellText" Property="Foreground" Value="Teal" />
+                            </MultiDataTrigger>
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding IsRevealed}" Value="True" />
+                                    <Condition Binding="{Binding IsMine}" Value="False" />
+                                    <Condition Binding="{Binding AdjacentMines}" Value="7" />
+                                </MultiDataTrigger.Conditions>
+                                <Setter TargetName="CellText" Property="Text" Value="7" />
+                                <Setter TargetName="CellText" Property="Foreground" Value="Black" />
+                            </MultiDataTrigger>
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding IsRevealed}" Value="True" />
+                                    <Condition Binding="{Binding IsMine}" Value="False" />
+                                    <Condition Binding="{Binding AdjacentMines}" Value="8" />
+                                </MultiDataTrigger.Conditions>
+                                <Setter TargetName="CellText" Property="Text" Value="8" />
+                                <Setter TargetName="CellText" Property="Foreground" Value="Gray" />
+                            </MultiDataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Top" Margin="16">
+            <!-- Difficulty selector -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,10">
+                <Button Content="Beginner (9×9)"
+                        Command="{Binding SetDifficultyCommand}"
+                        CommandParameter="{x:Static models:DifficultyLevel.Beginner}"
+                        Padding="10,4" Margin="0,0,6,0" />
+                <Button Content="Intermediate (16×16)"
+                        Command="{Binding SetDifficultyCommand}"
+                        CommandParameter="{x:Static models:DifficultyLevel.Intermediate}"
+                        Padding="10,4" Margin="0,0,6,0" />
+                <Button Content="Expert (16×30)"
+                        Command="{Binding SetDifficultyCommand}"
+                        CommandParameter="{x:Static models:DifficultyLevel.Expert}"
+                        Padding="10,4" />
+            </StackPanel>
+
+            <!-- Game header bar -->
+            <Border Background="#C0C0C0" BorderBrush="#808080" BorderThickness="2" Padding="8" Margin="0,0,0,8">
+                <Grid MinWidth="240">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0" Background="Black" Padding="8,2" HorizontalAlignment="Left" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding RemainingMines, StringFormat={}{0:000}}"
+                                   Foreground="#FF2222"
+                                   FontFamily="Consolas"
+                                   FontSize="22"
+                                   FontWeight="Bold" />
+                    </Border>
+
+                    <Button Grid.Column="1"
+                            Content="{Binding SmileyEmoji}"
+                            Command="{Binding NewGameCommand}"
+                            Width="40" Height="36"
+                            FontSize="20"
+                            Cursor="Hand" />
+
+                    <Border Grid.Column="2" Background="Black" Padding="8,2" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding ElapsedSeconds, StringFormat={}{0:000}}"
+                                   Foreground="#FF2222"
+                                   FontFamily="Consolas"
+                                   FontSize="22"
+                                   FontWeight="Bold" />
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- Board grid -->
+            <Border BorderBrush="#808080" BorderThickness="2" HorizontalAlignment="Center">
+                <ItemsControl ItemsSource="{Binding Cells}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Rows="{Binding Rows}" Columns="{Binding Cols}" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type models:Cell}">
+                            <Button Style="{StaticResource CellButtonStyle}"
+                                    Command="{Binding DataContext.CellLeftClickCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    CommandParameter="{Binding}">
+                                <Button.InputBindings>
+                                    <MouseBinding MouseAction="RightClick"
+                                                  Command="{Binding DataContext.CellRightClickCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                  CommandParameter="{Binding}" />
+                                    <MouseBinding MouseAction="MiddleClick"
+                                                  Command="{Binding DataContext.CellChordCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                  CommandParameter="{Binding}" />
+                                </Button.InputBindings>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Border>
+
+            <TextBlock Text="{Binding StatusMessage}"
+                       FontSize="13"
+                       FontWeight="SemiBold"
+                       HorizontalAlignment="Center"
+                       Margin="0,10,0,0" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
