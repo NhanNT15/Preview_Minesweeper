@@ -16,6 +16,7 @@ public partial class HistoryViewModel : ObservableObject
 {
     private readonly DatabaseService _databaseService;
     private readonly User _currentUser;
+    private CancellationTokenSource? _statusCts;
 
     public string[] Difficulties { get; } = ["Beginner", "Intermediate", "Expert"];
 
@@ -34,6 +35,9 @@ public partial class HistoryViewModel : ObservableObject
     [ObservableProperty]
     private string _statusMessage = string.Empty;
 
+    [ObservableProperty]
+    private bool _isStatusSuccess;
+
     public HistoryViewModel(DatabaseService databaseService, User currentUser)
     {
         _databaseService = databaseService;
@@ -49,7 +53,9 @@ public partial class HistoryViewModel : ObservableObject
     [RelayCommand]
     private async Task RefreshAsync()
     {
+        CancelPendingStatusClear();
         ErrorMessage = string.Empty;
+        IsStatusSuccess = false;
         StatusMessage = "Loading...";
         IsLoading = true;
         PersonalHistory.Clear();
@@ -61,7 +67,9 @@ public partial class HistoryViewModel : ObservableObject
             await Task.WhenAll(historyTask, leaderboardTask, Task.Delay(750));
 
             IsLoading = false;
+            IsStatusSuccess = true;
             StatusMessage = "Load successfully !!!";
+            _ = ClearStatusAfterDelayAsync();
 
             foreach (var item in historyTask.Result)
             {
@@ -72,17 +80,44 @@ public partial class HistoryViewModel : ObservableObject
         }
         catch (SqlException)
         {
+            CancelPendingStatusClear();
+            IsStatusSuccess = false;
             StatusMessage = string.Empty;
             ErrorMessage = "Unable to connect to SQL Server. Please check your database connection and try again.";
         }
         catch (Exception ex)
         {
+            CancelPendingStatusClear();
+            IsStatusSuccess = false;
             StatusMessage = string.Empty;
             ErrorMessage = $"Failed to load history: {ex.Message}";
         }
         finally
         {
             IsLoading = false;
+        }
+    }
+
+    private void CancelPendingStatusClear()
+    {
+        _statusCts?.Cancel();
+        _statusCts?.Dispose();
+        _statusCts = null;
+    }
+
+    private async Task ClearStatusAfterDelayAsync()
+    {
+        var cts = new CancellationTokenSource();
+        _statusCts = cts;
+        try
+        {
+            await Task.Delay(3000, cts.Token);
+            StatusMessage = string.Empty;
+            IsStatusSuccess = false;
+        }
+        catch (OperationCanceledException)
+        {
+            // Superseded by a newer status message.
         }
     }
 

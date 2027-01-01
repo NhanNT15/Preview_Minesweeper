@@ -12,6 +12,7 @@ public partial class SettingsViewModel : ObservableObject
 {
     private readonly SettingsService _settingsService;
     private readonly AudioService _audioService;
+    private CancellationTokenSource? _statusCts;
 
     public string[] Difficulties { get; } = ["Beginner", "Intermediate", "Expert"];
     public string[] Themes { get; } = ["Classic", "Modern"];
@@ -86,5 +87,23 @@ public partial class SettingsViewModel : ObservableObject
         ThemeService.ApplyTheme(ThemeMode, IsDarkMode);
         _audioService.UpdateBgmState();
         StatusMessage = "Settings saved.";
+        _ = ClearStatusAfterDelayAsync();
+    }
+
+    private async Task ClearStatusAfterDelayAsync()
+    {
+        _statusCts?.Cancel();
+        _statusCts?.Dispose();
+        var cts = new CancellationTokenSource();
+        _statusCts = cts;
+        try
+        {
+            await Task.Delay(3000, cts.Token);
+            StatusMessage = string.Empty;
+        }
+        catch (OperationCanceledException)
+        {
+            // Superseded by a newer save action.
+        }
     }
 }

@@ -1,9 +1,18 @@
 # Project Progress
 
 ## Current Status
-- Completed phases: Phase 1 (Data layer & models), Phase 2 (Core gameplay, navigation, basic Login & Game views), Phase 3 (History, Leaderboard, Settings & SQL error handling), Phase 4 (Classic & Modern themes, live theme switching, Smiley expression feedback, window auto-sizing & sound effects), UI/UX Theme Overhaul (independent Win98/XP Classic & AI Blue Gradient Modern themes), UI/UX Polish (Classic ComboBox contrast, Modern Dark/Light mode, User Badge, window auto-recentering), Dark Mode Icon Contrast & History Refresh Feedback, Custom Audio Scaffolding & Updated Settings UI.
-- Build status: `dotnet build TN_Minesweeper.slnx` compiled with 0 C# errors (copy step blocked by running `TN_Minesweeper (27308)` process).
+- Completed phases: Phase 1 (Data layer & models), Phase 2 (Core gameplay, navigation, basic Login & Game views), Phase 3 (History, Leaderboard, Settings & SQL error handling), Phase 4 (Classic & Modern themes, live theme switching, Smiley expression feedback, window auto-sizing & sound effects), UI/UX Theme Overhaul (independent Win98/XP Classic & AI Blue Gradient Modern themes), UI/UX Polish (Classic ComboBox contrast, Modern Dark/Light mode, User Badge, window auto-recentering), Dark Mode Icon Contrast & History Refresh Feedback, Custom Audio Scaffolding & Updated Settings UI, Auto-Hide Status Messages & Nav Button Icons, Smooth Toggle Switch Animation.
+- Build status: `dotnet build TN_Minesweeper.slnx` compiled with 0 C# errors.
 - Last updated: 2027-01-01.
+
+## Files Modified in Smooth Toggle Switch Animation
+- `Resources/Themes/ModernTheme.xaml` & `Resources/Themes/ModernDarkTheme.xaml` — Replaced instant `HorizontalAlignment` swap on the `CheckBox` toggle switch thumb with a named `TranslateTransform` (`ThumbTransform`) and `Storyboard` `DoubleAnimation` (`0:0:0.16`, `CubicEase` `EaseOut`, `0` ↔ `20`) inside `IsChecked` `EnterActions`/`ExitActions`. `ClassicTheme.xaml` left untouched.
+
+## Files Modified in Auto-Hide Status Messages & Nav Button Icons
+- `ViewModels/HistoryViewModel.cs` — Added `IsStatusSuccess` (`bool`), normalized success text to `"Load successful"`, and added `CancellationTokenSource`-guarded 3-second auto-clear after `RefreshAsync()` succeeds.
+- `Views/HistoryView.xaml` — Replaced fragile string `DataTrigger` with `IsStatusSuccess == True` bound to `{DynamicResource SuccessTextBrush}`.
+- `ViewModels/SettingsViewModel.cs` — Added `CancellationTokenSource`-guarded 3-second auto-clear after `Save()` sets `"Settings saved."`.
+- `MainWindow.xaml` — Added 16×16 inline vector `Path` icons (`Fill="{DynamicResource NavTextBrush}"`, `Margin="0,0,6,0"`) to `Game`, `History`, `Settings`, and `Logout` navigation buttons.
 
 ## Files Created / Modified in Custom Audio Scaffolding & Updated Settings UI
 - `Resources/Sounds/README.txt` — Added asset folder placeholder listing expected filenames (`click.wav`, `flag.wav`, `explosion.wav`, `win.wav`, `bgm.mp3`).

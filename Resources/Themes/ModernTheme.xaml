@@ -256,7 +256,7 @@
                                      Height="16"
                                      Fill="#FFFFFF"
                                      HorizontalAlignment="Left"
-                                     Margin="3,0,0,0" />
+                                     Margin="3,0" />
                         </Border>
                         <ContentPresenter VerticalAlignment="Center" />
                     </StackPanel>
@@ -264,7 +264,6 @@
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="Track" Property="Background" Value="{StaticResource AccentBrush}" />
                             <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right" />
-                            <Setter TargetName="Thumb" Property="Margin" Value="0,0,3,0" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Opacity" Value="0.45" />

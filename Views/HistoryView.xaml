@@ -31,7 +31,7 @@
                         <Style TargetType="TextBlock">
                             <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
                             <Style.Triggers>
-                                <DataTrigger Binding="{Binding StatusMessage}" Value="Load successful">
+                                <DataTrigger Binding="{Binding IsStatusSuccess}" Value="True">
                                     <Setter Property="Foreground" Value="{DynamicResource SuccessTextBrush}" />
                                 </DataTrigger>
                             </Style.Triggers>
